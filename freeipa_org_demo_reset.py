@@ -2,6 +2,7 @@
 import click
 
 from freeipa_org_demo.reset import reset as demo_reset
+from freeipa_org_demo.holiday import is_holiday, take_down
 from freeipa_org_demo.config import ec2_configuration
 
 @click.command()
@@ -26,6 +27,11 @@ if __name__ == '__main__':
 # Triggered by Amazon AWS
 def handler(event, context):
     print("Run FreeIPA Demo Lambda", event, context)
+    if is_holiday(force=event.get('force_holiday', False)):
+        print("Holiday downtime window: taking the demo down instead of resetting")
+        message = take_down(debug=True)
+        print("FreeIPA Demo Lambda finished")
+        return {'message': message}
     maint_mode = event.get('maint_mode', False)
     demo_reset(debug=True,
                unattended=True,

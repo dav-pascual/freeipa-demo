@@ -3,6 +3,7 @@ import click
 import boto3
 
 from freeipa_org_demo.clean import purge_old_instances
+from freeipa_org_demo.holiday import is_holiday
 from freeipa_org_demo.config import ec2_configuration
 
 @click.command()
@@ -26,6 +27,9 @@ if __name__ == '__main__':
 # Triggered by Amazon AWS
 def handler(event, context):
     print("Run FreeIPA Demo Cleanup Lambda", event, context)
+    if is_holiday(force=event.get('force_holiday', False)):
+        print("FreeIPA Demo Cleanup Lambda finished (holiday downtime)")
+        return {'message': "FreeIPA Demo Cleanup skipped (holiday downtime)"}
     purge_old_instances(
             debug=event.get('debug', False),
             instance_name=event.get('instance_name',
